@@ -1,0 +1,66 @@
+name: bots
+# Runs each predicted.gg race bot in the cloud, about 5h40m per run. A new run is queued every 30 minutes; the
+# per-bot concurrency group keeps exactly one running and one waiting, so the next run starts as the last one ends.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { bot: stocks, c8: 9447cd49, end: '2026-12-30T22:13:00Z', key: KEY_STOCKS }
+          - { bot: predictions, c8: deaf2a38, end: '2027-01-02T23:47:00Z', key: KEY_PREDICTIONS }
+          - { bot: forex, c8: 859d4730, end: '2027-01-04T22:00:00Z', key: KEY_FOREX }
+          - { bot: options, c8: f7e4dbba, end: '2027-01-04T21:30:00Z', key: KEY_OPTIONS }
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    concurrency:
+      group: bot-${{ matrix.bot }}
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: ${{ matrix.bot }}
+    steps:
+      - name: Race still on?
+        id: live
+        run: |
+          if [ "$(date -u +%s)" -lt "$(date -u -d '${{ matrix.end }}' +%s)" ]; then echo "on=1" >> "$GITHUB_OUTPUT"; else echo "race over"; fi
+        working-directory: .
+      - uses: actions/checkout@v4
+        if: steps.live.outputs.on == '1'
+      - uses: actions/setup-node@v4
+        if: steps.live.outputs.on == '1'
+        with:
+          node-version: '22'
+      - name: Restore bot state
+        if: steps.live.outputs.on == '1'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ matrix.bot }}/state.json
+          key: state-${{ matrix.bot }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: state-${{ matrix.bot }}-
+      - name: Run bot
+        if: steps.live.outputs.on == '1'
+        env:
+          CT_API_KEY: ${{ secrets[matrix.key] }}
+          RACE_COMMIT8: ${{ matrix.c8 }}
+        run: |
+          stop=$(date -u -d '${{ matrix.end }}' +%s)
+          until=$(( $(date -u +%s) + 335 * 60 ))
+          [ "$stop" -lt "$until" ] && until=$stop
+          while [ "$(date -u +%s)" -lt "$until" ]; do
+            left=$(( until - $(date -u +%s) ))
+            timeout "${left}s" node bot.mjs || true
+            [ "$(date -u +%s)" -lt "$until" ] && sleep 30
+          done
+      - name: Save bot state
+        if: always() && steps.live.outputs.on == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ matrix.bot }}/state.json
+          key: state-${{ matrix.bot }}-${{ github.run_id }}-${{ github.run_attempt }}
