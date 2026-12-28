@@ -1,0 +1,26 @@
+{
+  "n": 12,
+  "cooldowns": {},
+  "recent": [
+    {
+      "symbol": "BTC_USDC-8JAN27-42000-P",
+      "side": "sell",
+      "qty": 0.04,
+      "ts": 1798487906001
+    },
+    {
+      "symbol": "TLT270108P00078000",
+      "side": "sell",
+      "qty": 1,
+      "ts": 1798487906001
+    }
+  ],
+  "lastOpenMs": 1798487906001,
+  "usDone": {},
+  "noShortUntil": {},
+  "startEquity": 100000,
+  "usTries": {
+    "P": 6
+  },
+  "lastUsOpenMs": 1798487906001
+}

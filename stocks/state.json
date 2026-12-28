@@ -1,0 +1,33 @@
+{
+  "n": 27,
+  "mode": "trade",
+  "flatReason": null,
+  "peakGain": 0.00021072281572775964,
+  "lockArmed": false,
+  "breaches": 0,
+  "day": {
+    "date": "2026-12-28",
+    "slices": {
+      "VTI": 4,
+      "DIA": 4,
+      "RSP": 4,
+      "QQQ": 4,
+      "IWM": 4,
+      "USMV": 4,
+      "SPY": 3
+    },
+    "lastSliceAt": {
+      "VTI": 1798485637618,
+      "DIA": 1798485636374,
+      "RSP": 1798485699428,
+      "QQQ": 1798485758242,
+      "IWM": 1798485699089,
+      "USMV": 1798485637291,
+      "SPY": 1798485516184
+    },
+    "wide": {},
+    "shrink": {},
+    "orders": 27
+  },
+  "pending": []
+}
